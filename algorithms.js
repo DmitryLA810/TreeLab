@@ -1,0 +1,6 @@
+(function(g){
+function parse(s){let a=s.trim().split(/\s+/);if(!a.every(x=>/^[+-]?\d+$/.test(x)&&Number.isSafeInteger(Number(x))))throw Error('Введите целые безопасные числа через пробел');a=a.map(Number);if(a.at(-1)!==0||a.indexOf(0)!==a.length-1)throw Error('Последнее число должно быть единственным нулём');return a.slice(0,-1)}
+function build(a){let root=null;for(const v of a){if(v===0)break;let n={v,l:null,r:null};if(!root){root=n;continue}let p=root;while(true){if(v===p.v)break;let k=v<p.v?'l':'r';if(!p[k]){p[k]=n;break}p=p[k]}}return root}
+function analyze(root){let branches=[],inorder=[],pre=[],post=[],nodes=[],stack=root?[[root,0,0]]:[],balanced=true;while(stack.length){let [n,s,d]=stack.pop();if(s===0){n.depth=d;pre.push(n.v);nodes.push(n);stack.push([n,1,d]);if(n.l)stack.push([n.l,0,d+1])}else if(s===1){inorder.push(n.v);n.rank=inorder.length-1;if(!!n.l!==!!n.r)branches.push(n.v);stack.push([n,2,d]);if(n.r)stack.push([n.r,0,d+1])}else{n.h=1+Math.max(n.l?.h||0,n.r?.h||0);n.b=(n.l?.h||0)-(n.r?.h||0);if(Math.abs(n.b)>1)balanced=false;post.push(n.v)}}return {branches,balanced,height:root?.h||0,inorder,pre,post,nodes}}
+const api={parse,build,analyze};if(typeof module!=='undefined')module.exports=api;else g.Tree=api;
+})(globalThis);
